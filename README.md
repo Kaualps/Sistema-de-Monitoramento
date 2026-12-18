@@ -15,3 +15,31 @@ O projeto automatiza a coleta de informações da plataforma de atendimento, org
 -Histórico de eventos: armazenamento de informações para consultas e análises posteriores.
 
 -Painel web: visualização dos indicadores e informações coletadas.
+
+# Como funciona
+
+-O Playwright acessa a plataforma de atendimento e realiza a coleta automatizada das informações.
+
+-O Python processa os dados coletados.
+
+-O sistema identifica situações que atendem às regras de alerta configuradas.
+
+-Os eventos relevantes são registrados no histórico.
+
+-Os alertas são enviados aos canais configurados no Microsoft Teams.
+
+-O painel web apresenta os indicadores da operação.
+
+# Diferenciais 
+
+-Automação de processos operacionais.
+
+-Monitoramento contínuo de informações.
+
+-Regras personalizadas para identificação de ocorrências.
+
+-Centralização de indicadores.
+
+-Registro histórico para análise de dados.
+
+-Integração entre diferentes tecnologias e plataformas.
