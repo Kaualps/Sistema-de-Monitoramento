@@ -1,0 +1,10 @@
+MONITORAMENTO - COMO USAR
+
+1. Descompacte esta pasta em um local fixo (ex.: C:\Monitoramento).
+2. De duplo clique em iniciar.bat. Uma janela preta e o navegador abrem.
+3. No navegador, faca login no Advance Telecom e deixe aberta a tela do painel.
+4. O painel fica em http://127.0.0.1:5000
+5. Nao feche a janela preta: fechar encerra o monitoramento.
+
+Webhooks do Teams: edite o iniciar.bat (bloco "set TEAMS_WEBHOOK_...").
+Se a URL tiver %, escreva %% (dobrado).

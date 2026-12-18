@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoramento de Pausas e Ligações</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #101827;
+            color: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 { margin-top: 0; }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 16px;
+        }
+
+        .subtitulo, .detalhe {
+            color: #94a3b8;
+        }
+
+        .topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .status {
+            background: #1e293b;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #cbd5e1;
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        button {
+            border: 0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .botao-teste {
+            background: #2563eb;
+            color: white;
+        }
+
+        .botao-parar {
+            background: #334155;
+            color: white;
+        }
+
+        .aviso {
+            margin: 12px 0;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .grade {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 18px;
+        }
+
+        .cartao {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .cartao.excedido {
+            border-color: #ef4444;
+        }
+
+        .nome {
+            font-size: 18px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .detalhe {
+            margin-top: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .tempo {
+            margin-top: 20px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .relogio {
+            color: #94a3b8;
+            margin-right: 8px;
+        }
+
+        .relogio.excedido {
+            color: #ef4444;
+        }
+
+        .sem-dados {
+            color: #94a3b8;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 12px;
+        }
+
+        .status-ligacao {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            background: #334155;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-ligacao.ativa {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .status-ligacao.excedida {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        a.link {
+            background: #334155;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .cartao.alerta {
+            border-color: #f59e0b;
+        }
+
+        .etiqueta {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: #334155;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .etiqueta.ruim { background: #7f1d1d; color: #fecaca; }
+        .etiqueta.ok { background: #14532d; color: #bbf7d0; }
+
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topo">
+        <div>
+            <h1>Monitoramento</h1>
+            <div class="subtitulo">Pausas, ligações e fila em tempo real</div>
+        </div>
+
+        <div class="acoes" style="margin:0">
+            <a class="link" href="/dashboard">Histórico</a>
+            <div class="status">
+                Atualizado às <span id="atualizado">--:--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="aviso" class="aviso">Carregando dados...</div>
+
+    <h2>Operadores em pausa</h2>
+    <div id="pausas" class="grade"></div>
+
+    <h2>Ligações em andamento</h2>
+    <div id="ligacoes" class="grade"></div>
+
+    <h2>Aguardando na fila</h2>
+    <div id="fila" class="grade"></div>
+
+    <h2>Últimos alertas enviados</h2>
+    <div id="alertas" class="grade"></div>
+
+    <script>
+        // Mesmos limites do app.py (o alerta do Teams é decidido lá;
+        // aqui é só a cor dos cartões).
+        const LIMITE_FILA_SEGUNDOS = 30;
+        const LIMITE_PAUSA_SEGUNDOS = 20;
+        const PAUSAS_COM_LIMITE = ["TREINAMENTO", "FEEDBACK", "PORTAL"];
+        const LIMITES_LIGACOES = {
+            "SESDF": 300,
+            "E-CNH SP": 300,
+            "CPTM": 300
+        };
+
+        function criar(tag, classe, texto) {
+            const e = document.createElement(tag);
+            if (classe) e.className = classe;
+            if (texto !== undefined) e.textContent = texto;
+            return e;
+        }
+
+        function preencher(id, itens, vazio, montar) {
+            const grade = document.getElementById(id);
+            grade.replaceChildren();
+
+            if (!itens.length) {
+                grade.appendChild(criar("div", "sem-dados", vazio));
+                return;
+            }
+
+            itens.forEach(item => grade.appendChild(montar(item)));
+        }
+
+        function ordenar(lista) {
+            return lista.slice().sort(
+                (a, b) => (b.tempo_segundos || 0) - (a.tempo_segundos || 0)
+            );
+        }
+
+        function pausaExcedida(p) {
+            if (PAUSAS_COM_LIMITE.includes(p.tipo_pausa)) {
+                return (p.tempo_segundos || 0) > LIMITE_PAUSA_SEGUNDOS;
+            }
+            return p.vermelho === true;
+        }
+
+        function mostrarPausas(pausas) {
+            preencher("pausas", ordenar(pausas),
+                "Nenhum operador em pausa no momento.", p => {
+                const excedida = pausaExcedida(p);
+                const c = criar("div", "cartao" + (excedida ? " excedido" : ""));
+
+                c.appendChild(criar("div", "nome", p.nome || "Operador"));
+                c.appendChild(criar("div", "detalhe", "Ramal: " + (p.ramal || "-")));
+                c.appendChild(criar("div", "detalhe",
+                    "Pausa: " + (p.motivo_pausa || p.tipo_pausa || "identificando...")));
+
+                if (p.limite_pausa) {
+                    c.appendChild(criar("div", "detalhe", "Limite: " + p.limite_pausa));
+                }
+
+                const t = criar("div", "tempo");
+                t.appendChild(criar("span", "relogio" + (p.vermelho ? " excedido" : ""), "◷"));
+                t.appendChild(criar("span", "", p.tempo_atual || "--:--"));
+                c.appendChild(t);
+
+                c.appendChild(criar("span",
+                    "etiqueta " + (excedida ? "ruim" : "ok"),
+                    excedida ? "PAUSA EXCEDIDA" : "Dentro do limite"));
+                return c;
+            });
+        }
+
+        function mostrarLigacoes(ligacoes) {
+            preencher("ligacoes", ordenar(ligacoes),
+                "Nenhum operador em ligação no momento.", l => {
+                const limite = LIMITES_LIGACOES[l.fila_origem]
+                    || LIMITE_LIGACOES_SEGUNDOS;
+                const excedida = !!l.fila_origem
+                    && (l.tempo_segundos || 0) > limite;
+
+                const c = criar("div", "cartao" + (excedida ? " excedido" : ""));
+                c.appendChild(criar("div", "nome", l.operador || "Operador não identificado"));
+                c.appendChild(criar("div", "detalhe", "Ramal: " + (l.ramal || "-")));
+                c.appendChild(criar("div", "detalhe", "Fila: " + (l.fila_origem || l.fila || "não identificada")));
+                c.appendChild(criar("div", "detalhe", "Telefone: " + (l.telefone || "-")));
+                c.appendChild(criar("div", "tempo", l.tempo_atual || "--:--"));
+                c.appendChild(criar("span",
+                    "status-ligacao " + (excedida ? "excedida" : "ativa"),
+                    excedida ? "LIGAÇÃO EXCEDIDA" : "EM LIGAÇÃO"));
+                return c;
+            });
+        }
+
+        function mostrarFila(fila) {
+            preencher("fila", ordenar(fila),
+                "Nenhuma ligação aguardando na fila.", l => {
+                const excedida = (l.tempo_segundos || 0) > LIMITE_FILA_SEGUNDOS;
+                const c = criar("div", "cartao" + (excedida ? " excedido" : ""));
+                c.appendChild(criar("div", "nome", l.fila || "Fila"));
+                c.appendChild(criar("div", "detalhe", "Telefone: " + (l.telefone || "-")));
+                c.appendChild(criar("div", "tempo", l.tempo_atual || "--:--"));
+                c.appendChild(criar("span",
+                    "status-ligacao " + (excedida ? "excedida" : "ativa"),
+                    excedida ? "ESPERA EXCEDIDA" : "AGUARDANDO"));
+                return c;
+            });
+        }
+
+        function mostrarAlertas(alertas) {
+            preencher("alertas", alertas.slice(0, 12),
+                "Nenhum alerta enviado desde que o sistema iniciou.", a => {
+                const c = criar("div", "cartao alerta");
+                c.appendChild(criar("div", "nome", a.origem || "Alerta"));
+                c.appendChild(criar("div", "detalhe", (a.fila || "") + " · " + (a.data_hora || "")));
+                const msg = criar("div", "detalhe", (a.mensagem || "").replace(/\n+/g, " · "));
+                c.appendChild(msg);
+                return c;
+            });
+        }
+
+        async function carregarDados() {
+            const aviso = document.getElementById("aviso");
+
+            try {
+                const resposta = await fetch("/api/dados");
+                const d = await resposta.json();
+
+                document.getElementById("atualizado").textContent =
+                    d.ultima_atualizacao || "--:--:--";
+
+                aviso.textContent = d.erro
+                    ? "Erro na coleta: " + d.erro
+                    : d.conectado
+                        ? "Monitoramento atualizado automaticamente."
+                        : "Aguardando o login no Advance Telecom...";
+
+                mostrarPausas(d.pausas || []);
+                mostrarLigacoes(d.ligacoes || []);
+                mostrarFila(d.ligacoes_fila || []);
+                mostrarAlertas(d.alertas || []);
+            } catch (erro) {
+                aviso.textContent =
+                    "Não foi possível carregar os dados. Verifique se o Flask está rodando.";
+            }
+        }
+
+        carregarDados();
+        setInterval(carregarDados, 1000);
+    </script>
+</body>
+</html>

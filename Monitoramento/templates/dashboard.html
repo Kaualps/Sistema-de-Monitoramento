@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Histórico | Monitoramento</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263650;--text:#e8eef8;--muted:#93a4bd;--blue:#4c91ff;--green:#31c48d;--orange:#f3a847;--red:#f06b73;--purple:#aa8af5;--shadow:0 12px 32px #0003}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0%,#142747 0,transparent 32%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1440px;margin:auto;padding:26px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#357eea,#7458d8);display:grid;place-items:center;font-size:20px;font-weight:800;box-shadow:var(--shadow)}
+h1{font-size:22px;line-height:1.2;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#101b2d;border:1px solid var(--line);border-radius:14px;padding:10px}
+input,select,button{font:inherit;color:var(--text);background:#17243a;border:1px solid var(--line);border-radius:9px;padding:9px 11px}button{cursor:pointer;transition:.15s}button:hover{border-color:var(--blue);transform:translateY(-1px)}button.active{background:#1d3c68;border-color:#4c91ff;color:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:12px}.tab{padding:10px 17px;border-radius:10px;background:transparent;color:var(--muted);font-weight:650}.tab.active{background:#1a3457;color:#fff;border:1px solid #315b91}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}.card,.panel{background:linear-gradient(180deg,#152238,#111c2e);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.card{padding:17px;min-height:112px}.card-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#203452;color:var(--blue);font-size:15px}.number{font-size:30px;font-weight:760;letter-spacing:-.7px;margin-top:12px;font-variant-numeric:tabular-nums}.hint{color:var(--muted);font-size:11px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-bottom:14px}.panel{padding:17px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}h2{font-size:15px;margin:0}.desc{font-size:11px;color:var(--muted);margin-top:3px}.scroll{overflow:auto;max-height:440px}table{width:100%;border-collapse:collapse;min-width:420px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #263650;vertical-align:middle}th{font-size:11px;color:var(--muted);font-weight:650;white-space:nowrap}td{font-size:12px}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.empty{padding:22px 8px;text-align:center;color:var(--muted);font-size:12px}.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:700}.ok{background:#123c35;color:#65e2b5}.bad{background:#48252d;color:#ff9aa1}.pending{background:#44371e;color:#ffd18a}.queue-list{display:grid;gap:8px}.queue-row{display:grid;grid-template-columns:minmax(120px,1fr) 1.3fr 42px;gap:10px;align-items:center;font-size:12px}.bar{height:8px;border-radius:99px;background:#253650;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#3988f5,#8b79f5);border-radius:99px}.queue-row strong{text-align:right;font-variant-numeric:tabular-nums}.section{display:none}.section.active{display:block}.pause-filter{display:flex;gap:8px;align-items:center}.operator-layout{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(0,1.5fr);gap:14px}.operator-list{display:grid;gap:7px}.operator-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:13px;background:#17243a;border:1px solid var(--line);border-radius:10px}.operator-item.active{border-color:var(--blue);background:#1a3457}.operator-name{font-weight:700}.operator-ext{font-size:11px;color:var(--muted);margin-top:3px}.operator-detail{min-width:0}.operator-detail .cards{margin:14px 0 0}.operator-detail-title{font-size:16px;font-weight:750}.operator-placeholder{min-height:190px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}.pause-filter label{font-size:11px;color:var(--muted)}#status{font-size:11px;color:var(--muted);min-width:110px;text-align:right}.footer{color:#73839c;font-size:10px;text-align:right;margin-top:13px}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{padding:14px}.cards{grid-template-columns:1fr 1fr}.number{font-size:25px}.filters{width:100%}.filters input{flex:1;min-width:125px}.brand{width:100%}.tabs{width:100%;flex-wrap:wrap}.tab{flex:1}.operator-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">M</div><div><h1>Histórico do monitoramento</h1><div class="sub">Consulta de ligações, filas e pausas registradas</div></div></div>
+    <div class="filters">
+      <button class="quick active" data-days="0">Hoje</button>
+      <button class="quick" data-days="6">7 dias</button>
+      <button class="quick" data-days="29">30 dias</button>
+      <input type="date" id="startDate" aria-label="Data inicial">
+      <span class="sub">até</span>
+      <input type="date" id="endDate" aria-label="Data final">
+      <span id="status">Carregando...</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="calls">☎ Ligações</button>
+    <button class="tab" data-tab="breaks">◷ Pausas</button>
+    <button class="tab" data-tab="operators">♙ Operadores</button>
+  </nav>
+
+  <main>
+    <section id="calls" class="section active">
+      <div class="cards">
+        <article class="card"><div class="card-top"><span>Ligações atendidas</span><span class="icon">☎</span></div><div class="number" id="callsAnswered">0</div><div class="hint">Chamadas concluídas no período</div></article>
+        <article class="card"><div class="card-top"><span>Ligações excedidas</span><span class="icon" style="color:var(--red)">!</span></div><div class="number" id="callsOver">0</div><div class="hint">Duração acima do limite configurado</div></article>
+        <article class="card"><div class="card-top"><span>Esperas em fila excedidas</span><span class="icon" style="color:var(--orange)">◷</span></div><div class="number" id="queueOver">0</div><div class="hint">Ocorrências acima de 30 segundos</div></article>
+        <article class="card"><div class="card-top"><span>Tempo médio de ligação</span><span class="icon" style="color:var(--green)">⌁</span></div><div class="number" id="averageCall">—</div><div class="hint">Calculado com as durações registradas</div></article>
+      </div>
+      <div class="grid">
+        <article class="panel"><div class="panel-head"><div><h2>Ligações atendidas</h2><div class="desc">Telefone, fila e duração — sem exibir ramal ou operador</div></div></div><div class="scroll" id="callsTable"></div></article>
+        <article class="panel"><div class="panel-head"><div><h2>Esperas excedidas por fila</h2><div class="desc">Quantidade de ocorrências em cada fila</div></div></div><div id="queueRanking" class="queue-list"></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><h2>Ligações que excederam o limite</h2><div class="desc">Ocorrências registradas no período selecionado</div></div></div><div class="scroll" id="callOverTable"></div></article>
+    </section>
+
+    <section id="breaks" class="section">
+      <div class="cards">
+        <article class="card"><div class="card-top"><span>Pausas realizadas</span><span class="icon">◷</span></div><div class="number" id="breakTotal">0</div><div class="hint">Quantidade de sessões de pausa</div></article>
+        <article class="card"><div class="card-top"><span>Pausas excedidas</span><span class="icon" style="color:var(--red)">!</span></div><div class="number" id="breakOver">0</div><div class="hint">Sessões que ultrapassaram a regra</div></article>
+        <article class="card"><div class="card-top"><span>Pessoas que fizeram pausa</span><span class="icon" style="color:var(--blue)">♙</span></div><div class="number" id="breakPeople">0</div><div class="hint">Pessoas distintas no período</div></article>
+        <article class="card"><div class="card-top"><span>Pessoas que excederam</span><span class="icon" style="color:var(--orange)">!</span></div><div class="number" id="breakPeopleOver">0</div><div class="hint">Pessoas distintas com pausa excedida</div></article>
+      </div>
+      <article class="panel" style="margin-bottom:14px"><div class="panel-head"><div><h2>Consultar tipo de pausa</h2><div class="desc">Escolha Lanche, Almoço, Feedback, Treinamento ou outro tipo identificado</div></div><div class="pause-filter"><label for="pauseType">Tipo de pausa</label><select id="pauseType"><option value="">Todos os tipos</option></select></div></div><div class="scroll" id="pauseTable"></div></article>
+      <article class="panel"><div class="panel-head"><div><h2>Resumo por tipo de pausa</h2><div class="desc">Total de pausas e excedências por categoria</div></div></div><div class="scroll" id="pauseSummary"></div></article>
+    </section>
+
+    <section id="operators" class="section">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Operadores</h2>
+            <div class="desc">Selecione um operador para consultar os indicadores individuais no período escolhido</div>
+          </div>
+        </div>
+        <div class="operator-layout">
+          <div id="operatorsList" class="operator-list"></div>
+          <div id="operatorDetail" class="operator-detail">
+            <div class="operator-placeholder">Selecione um operador na lista para visualizar os indicadores.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="footer">Os dados exibidos dependem dos registros coletados a partir da ativação do histórico.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const iso=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const fmt=s=>{if(s===null||s===undefined||s==='')return 'Não registrado';s=Number(s);if(!Number.isFinite(s))return 'Não registrado';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${String(m).padStart(2,'0')}m ${String(x).padStart(2,'0')}s`:`${m}m ${String(x).padStart(2,'0')}s`};
+const dateTime=s=>{if(!s)return '—';return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)+' '+s.slice(11,16)};
+let currentTab='calls';let lastData=null;let selectedOperatorRamal=null;
+function table(target,columns,rows,empty='Sem registros no período.'){const root=$(target);root.replaceChildren();if(!rows.length){const d=document.createElement('div');d.className='empty';d.textContent=empty;root.append(d);return}const t=document.createElement('table'),head=t.createTHead().insertRow();columns.forEach(c=>{const th=document.createElement('th');th.textContent=c.title;if(c.num)th.className='num';head.append(th)});const body=t.createTBody();rows.forEach(row=>{const tr=body.insertRow();columns.forEach(c=>{const td=tr.insertCell();if(c.num)td.className='num';const value=c.render?c.render(row):row[c.key];if(value instanceof Node)td.append(value);else td.textContent=value??'—'})});root.append(t)}
+function pill(text,ok){const s=document.createElement('span');s.className='pill '+(ok?'ok':'bad');s.textContent=text;return s}
+function setTab(tab){currentTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===tab));if(lastData)render(lastData)}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function renderCalls(d){const events=d.eventos||[];const attended=events.filter(e=>e.tipo==='ATENDIDA');const callOver=events.filter(e=>e.tipo==='ALERTA_LIGACAO');const queueOver=events.filter(e=>e.tipo==='ALERTA_FILA');$('callsAnswered').textContent=d.totais?.ATENDIDA||0;$('callsOver').textContent=d.totais?.ALERTA_LIGACAO||0;$('queueOver').textContent=d.totais?.ALERTA_FILA||0;const durations=attended.filter(e=>/^duração\s/i.test(e.detalhe||'')&&e.valor_seg!==null).map(e=>Number(e.valor_seg));$('averageCall').textContent=durations.length?fmt(Math.round(durations.reduce((a,b)=>a+b,0)/durations.length)):'—';
+table('callsTable',[{title:'Data / hora',render:e=>dateTime(e.data_hora)},{title:'Telefone',key:'telefone'},{title:'Fila',key:'fila'},{title:'Duração',render:e=>/^duração\s/i.test(e.detalhe||'')?fmt(e.valor_seg):'Não registrada nesta versão'}],attended,'Nenhuma ligação concluída foi registrada neste período.');
+table('callOverTable',[{title:'Data / hora',render:e=>dateTime(e.data_hora)},{title:'Telefone',key:'telefone'},{title:'Fila',key:'fila'},{title:'Tempo',render:e=>fmt(e.valor_seg)}],callOver,'Nenhuma ligação excedeu o limite no período.');
+const rows=(d.por_fila||[]).filter(f=>Number(f.ALERTA_FILA)>0).sort((a,b)=>Number(b.ALERTA_FILA)-Number(a.ALERTA_FILA));const max=Math.max(1,...rows.map(r=>Number(r.ALERTA_FILA)||0));const root=$('queueRanking');root.replaceChildren();if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='Nenhuma fila excedeu o tempo de espera no período.';root.append(e)}else rows.forEach(r=>{const line=document.createElement('div');line.className='queue-row';const name=document.createElement('span');name.textContent=r.fila;const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');fill.style.width=(Number(r.ALERTA_FILA)/max*100)+'%';bar.append(fill);const count=document.createElement('strong');count.textContent=r.ALERTA_FILA;line.append(name,bar,count);root.append(line)});
+}
+function renderPauses(d){const pauses=d.pausas||[];$('breakTotal').textContent=d.pausas_totais||0;$('breakOver').textContent=d.pausas_excedidas||0;$('breakPeople').textContent=d.pessoas_pausa||0;$('breakPeopleOver').textContent=d.pessoas_pausa_excedida||0;
+const select=$('pauseType');const previous=select.value;const types=d.tipos_pausa||[];select.replaceChildren(new Option('Todos os tipos',''));types.forEach(t=>select.add(new Option(t,t)));if(types.includes(previous))select.value=previous;
+table('pauseTable',[{title:'Pessoa',key:'operador'},{title:'Tipo de pausa',key:'tipo'},{title:'Início',render:p=>dateTime(p.data_inicio)},{title:'Duração',render:p=>fmt(p.duracao_seg)},{title:'Situação',render:p=>p.excedida?pill('Excedida',false):p.data_fim?pill('Dentro do limite',true):pill('Em andamento',true)}],pauses,'Nenhuma pausa desse tipo foi registrada no período.');
+table('pauseSummary',[{title:'Tipo de pausa',key:'tipo'},{title:'Pausas realizadas',key:'pausas',num:true},{title:'Pausas excedidas',key:'excedidas',num:true},{title:'Pessoas',key:'pessoas',num:true},{title:'Pessoas que excederam',key:'pessoas_excedidas',num:true}],d.por_tipo_pausa||[]);
+}
+function showOperator(op){selectedOperatorRamal=op.ramal;document.querySelectorAll('.operator-item').forEach(b=>b.classList.toggle('active',b.dataset.ramal===op.ramal));const root=$('operatorDetail');root.replaceChildren();const title=document.createElement('div');title.className='operator-detail-title';title.textContent=op.operador||'Operador não identificado';const subtitle=document.createElement('div');subtitle.className='desc';subtitle.textContent='Ramal '+op.ramal;root.append(title,subtitle);const cards=document.createElement('div');cards.className='cards';const items=[['Ligações realizadas',op.ligacoes||0],['Pausas realizadas',op.pausas||0],['Pausas excedidas',op.pausas_excedidas||0],['Tempo médio de ligação',op.tempo_medio_seg===null||op.tempo_medio_seg===undefined?'—':fmt(op.tempo_medio_seg)]];items.forEach((item,i)=>{const card=document.createElement('article');card.className='card';const top=document.createElement('div');top.className='card-top';const label=document.createElement('span');label.textContent=item[0];const icon=document.createElement('span');icon.className='icon';icon.textContent=['☎','◷','!','⌁'][i];top.append(label,icon);const number=document.createElement('div');number.className='number';number.textContent=item[1];card.append(top,number);cards.append(card)});root.append(cards)}
+function renderOperators(d){const root=$('operatorsList');root.replaceChildren();const operators=d.operadores||[];if(!operators.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Nenhum operador com ligações ou pausas registrado no período.';root.append(empty);$('operatorDetail').innerHTML='<div class="operator-placeholder">Ainda não existem registros individuais para este período.</div>';selectedOperatorRamal=null;return}operators.forEach(op=>{const btn=document.createElement('button');btn.type='button';btn.className='operator-item';btn.dataset.ramal=op.ramal;const left=document.createElement('div');const name=document.createElement('div');name.className='operator-name';name.textContent=op.operador||'Operador não identificado';const ext=document.createElement('div');ext.className='operator-ext';ext.textContent='Ramal '+op.ramal;left.append(name,ext);const arrow=document.createElement('span');arrow.textContent='›';btn.append(left,arrow);btn.addEventListener('click',()=>showOperator(op));root.append(btn)});const selected=operators.find(op=>op.ramal===selectedOperatorRamal)||operators[0];showOperator(selected)}
+function render(d){if(currentTab==='calls')renderCalls(d);else if(currentTab==='breaks')renderPauses(d);else renderOperators(d)}
+let loading=false;async function load(){if(loading)return;loading=true;const q=new URLSearchParams({inicio:$('startDate').value,fim:$('endDate').value});if($('pauseType').value)q.set('tipo_pausa',$('pauseType').value);try{const r=await fetch('/api/historico?'+q,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);lastData=await r.json();render(lastData);$('status').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR')}catch(e){$('status').textContent='Falha ao carregar';console.error(e)}finally{loading=false}}
+function period(days){const end=new Date(),start=new Date();start.setDate(start.getDate()-days);$('startDate').value=iso(start);$('endDate').value=iso(end);document.querySelectorAll('.quick').forEach(b=>b.classList.toggle('active',Number(b.dataset.days)===days));load()}
+document.querySelectorAll('.quick').forEach(b=>b.addEventListener('click',()=>period(Number(b.dataset.days))));['startDate','endDate','pauseType'].forEach(id=>$(id).addEventListener('change',load));period(0);setInterval(load,15000);
+</script>
+</body>
+</html>
