@@ -71,5 +71,3 @@ As informações históricas são armazenadas no SQLite, enquanto o Flask dispon
 - JavaScript
 - Microsoft Teams
 - Grafana Cloud
-
-O diagrama abaixo representa a arquitetura conceitual e o fluxo de integração dos componentes do sistema.
